@@ -720,6 +720,9 @@ function loanRemindCard(){const L=t().ln,T0=t();if(!dbReady||!isLoanTime())retur
 function autoNotify(){if(!dbReady||screen!=="app")return;const T0=t();const mk=today().slice(0,7);
   const once=(key,msg)=>{let seen="";try{seen=localStorage.getItem(key)||""}catch(_){}if(seen===mk)return;try{localStorage.setItem(key,mk)}catch(_){}toast(msg);sysNotify(msg)};
   const c=champInfo();if(c&&c.early)once("cg-champ",T0.champNotify.replace("{m}",fmonth(c.mk)).replace("{n}",c.names).replace("{a}",tsh(c.amt)));
+  if(new Date().getDate()>=28){const paid=paidThisMonth();const mine=myMemberId();const m=monthLabel();
+    if(mine&&!paid.has(mine))setTimeout(()=>once("cg-contrem",T0.remTitle.replace("{m}",m)+" – "+T0.remMine.replace("{m}",m)),6400);
+    else if(isAdmin){const ms=S.members;const n=ms.filter(x=>!paid.has(x.id)).length;if(n)setTimeout(()=>once("cg-contrem",T0.remAdmin.replace("{n}",n).replace("{t}",ms.length).replace("{m}",m).replace(/[:：]\s*$/,"")),6400)}}
   if(isLoanTime()){const due=loanDue();const mine=due.filter(myLoan);
     if(mine.length)setTimeout(()=>once("cg-loanrem",T0.lrNotify.replace("{m}",monthLabel()).replace("{b}",tsh(loanSums(mine[0]).bal))),3200);
     else if(isAdmin&&due.length)setTimeout(()=>once("cg-loanrem",T0.lrAdminNotify.replace("{n}",due.length)),3200)}}
