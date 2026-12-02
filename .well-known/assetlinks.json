@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.charitygroup2026.app",
+        "sha256_cert_fingerprints": ["FE:D3:A6:79:1D:E6:60:70:83:5D:45:F3:9E:C0:61:18:23:13:1D:B6:F1:32:A5:83:A4:5A:2E:4D:7D:D5:15:7C"]
+      }
+    }]
