@@ -66,6 +66,14 @@ nav.tabs button.hasnew::after{content:"";position:absolute;top:3px;left:calc(50%
 .hello{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
 .hello b{font-size:18px;display:block}
 #accountbtn.hasav{padding:0;overflow:hidden;border:2px solid var(--gold)}#accountbtn.hasav img{width:100%;height:100%;object-fit:cover;display:block}
+.online{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.online .ohead{font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.online .oppl{display:flex;flex-wrap:wrap;gap:12px}.online .op{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:600;width:58px;text-align:center}
+.avwrap{position:relative;display:inline-block;vertical-align:middle}.avwrap .odot{position:absolute;right:6px;bottom:0;width:12px;height:12px;border-radius:50%;background:#22b35e;box-shadow:0 0 0 2px var(--surface)}
+.online .op .avwrap .odot{right:0}
+.gdot{width:10px;height:10px;border-radius:50%;background:#22b35e;display:inline-block;box-shadow:0 0 0 3px rgba(34,179,94,.2)}
+.pres{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:2px}.pres.on{color:#1d9a50}
+.hello .hear{margin-left:auto;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:20px;cursor:pointer}
 .xmas{display:flex;align-items:center;gap:14px;border-radius:var(--r);padding:14px 16px;background:linear-gradient(120deg,#0f5132,#14704a 55%,#1b2462);color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .xmas b{display:block;font-size:17px;line-height:1.25}.xmas span{font-size:13px;opacity:.85}
 .xstar{flex:none;width:62px;height:62px;border-radius:50%;border:0;background:radial-gradient(circle,#ffe8a3,#f2b01e 60%,#c98a00);font-size:32px;line-height:62px;cursor:pointer;box-shadow:0 0 0 0 rgba(242,176,30,.7);animation:xpulse 1.8s infinite}
@@ -282,7 +290,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
   sendEmailVerification, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager,
-  collection, doc, onSnapshot, addDoc, setDoc, updateDoc, deleteDoc, getDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  collection, doc, onSnapshot, addDoc, setDoc, updateDoc, deleteDoc, getDoc, deleteField, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* ---------------- text ---------------- */
 const T={
@@ -298,7 +306,7 @@ members:"Members",money:"Contributions",loans:"Loans",pays:"Repayments",reqs:"He
 name:"Name",phone:"Phone",email:"Email",role:"Role",joined:"Joined",total:"Total contributed",date:"Date",member:"Member",type:"Type",amount:"Amount (TSh)",note:"Note",inL:"Contribution",outL:"Support given",
 forWhom:"For",loanAmt:"Loan (TSh)",reason:"Reason",status:"Status",returned:"Returned (TSh)",interest:"Interest (TSh)",balance:"Balance (TSh)",contributed:"Contributed (TSh)",ret:"Return (TSh)",confirmed:"Confirmed",yes:"Yes",no:"No",loanOf:"Loan of (TSh)",
 title2:"Title",detail:"Details",responses:"Responses",time:"Time",place:"Place",agenda:"Agenda",minutes:"Minutes"},
-xmTitle:"Merry Christmas & Happy New Year 2027!",xmTap:"Tap the star for your surprise",xmHi:"Merry Christmas, {n}!",xmNY:"and a Happy New Year 2027",xmMsg:"Thank you for your love, support and contributions in 2026. Together, let us make even more people smile in 2027.",xmFrom:"— Charity Group leaders",xmClose:"Close",xmSongOn:"🔊 Music on",xmSongOff:"🔇 Music off",xmShare:"🎄 Merry Christmas and a Happy New Year 2027 from Charity Group! Thank you for your love and support in 2026. Come make them smile ✨",helloL:"Welcome back,",photosL:"Our photos",photosGroup:"Charity Group members",champNow:"Top contributor so far – {m}",champPrev:"🏆 Top contributor of {m}",champCongrats:"🏆 Congratulations {n}! Top contributor of {m} with {a}. Thank you for making them smile!",champNotify:"🏆 Top contributor of {m}: {n} ({a})",lrTitle:"Loan repayment reminder",lrMine:"Please make and record your loan repayment for {m}. Loan {a} · Balance {b}.",lrAdmin:"{n} loan(s) have no repayment yet this month.",lrMsg:"Hello {name}, a friendly reminder from Charity Group to make your loan repayment for {m}. Balance: {b}. Thank you!",lrNotify:"Reminder: loan repayment for {m} (balance {b})",lrAdminNotify:"{n} loan(s) still need a repayment this month",loans:"Loans",deps:"Dependants",depFather:"Father",depMother:"Mother",depHusband:"Husband",depWife:"Wife",depGuardianFather:"Guardian father",depGuardianMother:"Guardian mother",depChildren:"Children",depSiblings:"Brothers & sisters (by birth)",depInLaws:"In-laws",editDeps:"Fill dependants",depsHint:"Write the names. If there are several, put one name per line.",depsEmpty:"Not filled yet",depsFilled:"filled",depsNudge:"Please fill in your dependants (family details).",shareWA:"Share on WhatsApp",sharePrompt:"Saved. Let the group know on WhatsApp?",shareHint:"WhatsApp opens. Choose the Charity Group chat and tap Send.",notNow:"Not now",waReq:"Help request",waFor:"For",waAmount:"Amount needed",waOpen:"Open the app to respond",waMeeting:"Meeting",waPlace:"Place",waNews:"Announcement",reports:"Reports",yearly:"Yearly trend since we started",collectedL:"Collected",givenL:"Support given",yearEnd:"Balance at year end",year:"Year",topTitle:"Who contributes most",allTime:"All time",thisYearS:"This year",memberTrend:"Contribution trend per member",last12:"Last 12 months",total12:"Total, 12 months",avgMonth:"Monthly average",monthsPaid:"Months contributed",noMoney:"Charts appear here once contributions are recorded in Money.",
+xmTitle:"Merry Christmas & Happy New Year 2027!",xmTap:"Tap the star for your surprise",xmHi:"Merry Christmas, {n}!",xmNY:"and a Happy New Year 2027",xmMsg:"Thank you for your love, support and contributions in 2026. Together, let us make even more people smile in 2027.",xmFrom:"— Charity Group leaders",xmClose:"Close",xmSongOn:"🔊 Music on",xmSongOff:"🔇 Music off",xmShare:"🎄 Merry Christmas and a Happy New Year 2027 from Charity Group! Thank you for your love and support in 2026. Come make them smile ✨",onlineNow:"Online now",onlineNone:"No one else is online right now",onlineL:"online",seenAgo:"seen {t}",minsAgo:"{n} min ago",hrsAgo:"{n} h ago",justNow:"just now",voiceL:"Spoken welcome",voiceOnL:"🔊 On",voiceOffL:"🔇 Off",hearL:"Hear greeting",sayHello:"Welcome back, {n}! Come make them smile.",helloL:"Welcome back,",photosL:"Our photos",photosGroup:"Charity Group members",champNow:"Top contributor so far – {m}",champPrev:"🏆 Top contributor of {m}",champCongrats:"🏆 Congratulations {n}! Top contributor of {m} with {a}. Thank you for making them smile!",champNotify:"🏆 Top contributor of {m}: {n} ({a})",lrTitle:"Loan repayment reminder",lrMine:"Please make and record your loan repayment for {m}. Loan {a} · Balance {b}.",lrAdmin:"{n} loan(s) have no repayment yet this month.",lrMsg:"Hello {name}, a friendly reminder from Charity Group to make your loan repayment for {m}. Balance: {b}. Thank you!",lrNotify:"Reminder: loan repayment for {m} (balance {b})",lrAdminNotify:"{n} loan(s) still need a repayment this month",loans:"Loans",deps:"Dependants",depFather:"Father",depMother:"Mother",depHusband:"Husband",depWife:"Wife",depGuardianFather:"Guardian father",depGuardianMother:"Guardian mother",depChildren:"Children",depSiblings:"Brothers & sisters (by birth)",depInLaws:"In-laws",editDeps:"Fill dependants",depsHint:"Write the names. If there are several, put one name per line.",depsEmpty:"Not filled yet",depsFilled:"filled",depsNudge:"Please fill in your dependants (family details).",shareWA:"Share on WhatsApp",sharePrompt:"Saved. Let the group know on WhatsApp?",shareHint:"WhatsApp opens. Choose the Charity Group chat and tap Send.",notNow:"Not now",waReq:"Help request",waFor:"For",waAmount:"Amount needed",waOpen:"Open the app to respond",waMeeting:"Meeting",waPlace:"Place",waNews:"Announcement",reports:"Reports",yearly:"Yearly trend since we started",collectedL:"Collected",givenL:"Support given",yearEnd:"Balance at year end",year:"Year",topTitle:"Who contributes most",allTime:"All time",thisYearS:"This year",memberTrend:"Contribution trend per member",last12:"Last 12 months",total12:"Total, 12 months",avgMonth:"Monthly average",monthsPaid:"Months contributed",noMoney:"Charts appear here once contributions are recorded in Money.",
 monthStatus:"Contributions for {m}",paidL:"Contributed",notYetL:"Not yet",allPaid:"Everyone has contributed for {m}. Thank you!",
 remTitle:"Reminder: contributions for {m}",remMine:"You have no contribution recorded for {m} yet. Please contribute, and the treasurer will record it here.",remAdmin:"{n} of {t} members have no contribution recorded for {m}. Send them a reminder:",
 remMsg:"Hello {name}, this is a friendly reminder from Charity Group to make your contribution for {m}. Thank you! Come make them smile.",whatsapp:"WhatsApp",sms:"SMS",noPhone:"No phone number",
@@ -349,7 +357,7 @@ members:"Wanachama",money:"Michango",loans:"Mikopo",pays:"Marejesho",reqs:"Maomb
 name:"Jina",phone:"Simu",email:"Barua pepe",role:"Cheo",joined:"Alijiunga",total:"Jumla ya michango",date:"Tarehe",member:"Mwanachama",type:"Aina",amount:"Kiasi (TSh)",note:"Maelezo",inL:"Mchango",outL:"Msaada uliotolewa",
 forWhom:"Kwa ajili ya",loanAmt:"Mkopo (TSh)",reason:"Sababu",status:"Hali",returned:"Imerudishwa (TSh)",interest:"Riba (TSh)",balance:"Salio (TSh)",contributed:"Kilichochangiwa (TSh)",ret:"Rejesho (TSh)",confirmed:"Imethibitishwa",yes:"Ndiyo",no:"Hapana",loanOf:"Mkopo wa (TSh)",
 title2:"Kichwa",detail:"Maelezo",responses:"Majibu",time:"Saa",place:"Mahali",agenda:"Ajenda",minutes:"Kumbukumbu"},
-xmTitle:"Heri ya Krismasi na Mwaka Mpya 2027!",xmTap:"Gusa nyota upate zawadi yako",xmHi:"Heri ya Krismasi, {n}!",xmNY:"na Heri ya Mwaka Mpya 2027",xmMsg:"Asante kwa upendo, ushirikiano na michango yako mwaka 2026. Pamoja, tuwafanye watu wengi zaidi watabasamu mwaka 2027.",xmFrom:"— Viongozi wa Charity Group",xmClose:"Funga",xmSongOn:"🔊 Wimbo",xmSongOff:"🔇 Zima wimbo",xmShare:"🎄 Heri ya Krismasi na Mwaka Mpya 2027 kutoka Charity Group! Asante kwa upendo na ushirikiano wako mwaka 2026. Njoo tuwafanye watabasamu ✨",helloL:"Karibu tena,",photosL:"Picha zetu",photosGroup:"Wanachama wa Charity Group",champNow:"Mchangiaji bora hadi sasa – {m}",champPrev:"🏆 Mchangiaji bora wa {m}",champCongrats:"🏆 Hongera {n}! Mchangiaji bora wa {m} kwa {a}. Asante kwa kuwafanya watabasamu!",champNotify:"🏆 Mchangiaji bora wa {m}: {n} ({a})",lrTitle:"Kumbusho la rejesho la mkopo",lrMine:"Tafadhali weka rejesho la mkopo wako kwa {m}. Mkopo {a} · Salio {b}.",lrAdmin:"Mikopo {n} bado haina rejesho mwezi huu.",lrMsg:"Habari {name}, kumbusho la kirafiki kutoka Charity Group: tafadhali weka rejesho la mkopo wako kwa {m}. Salio: {b}. Asante!",lrNotify:"Kumbusho: rejesho la mkopo kwa {m} (salio {b})",lrAdminNotify:"Mikopo {n} bado inahitaji rejesho mwezi huu",loans:"Mikopo",deps:"Tegemezi",depFather:"Baba",depMother:"Mama",depHusband:"Mume",depWife:"Mke",depGuardianFather:"Baba mlezi",depGuardianMother:"Mama mlezi",depChildren:"Watoto",depSiblings:"Kaka/dada wa kuzaliwa",depInLaws:"Wakwe",editDeps:"Jaza tegemezi",depsHint:"Andika majina. Kama ni wengi, andika jina moja kila mstari.",depsEmpty:"Bado hajajaza",depsFilled:"imejazwa",depsNudge:"Tafadhali jaza tegemezi wako (taarifa za familia).",shareWA:"Shiriki WhatsApp",sharePrompt:"Imehifadhiwa. Wajulishe kikundi kwenye WhatsApp?",shareHint:"WhatsApp itafunguka. Chagua kikundi cha Charity Group kisha bonyeza Tuma.",notNow:"Sio sasa",waReq:"Ombi la msaada",waFor:"Kwa",waAmount:"Kiasi kinachohitajika",waOpen:"Fungua programu kujibu",waMeeting:"Kikao",waPlace:"Mahali",waNews:"Tangazo",reports:"Ripoti",yearly:"Mwenendo wa kila mwaka tangu tuanze",collectedL:"Michango",givenL:"Msaada uliotolewa",yearEnd:"Salio mwisho wa mwaka",year:"Mwaka",topTitle:"Nani anachangia zaidi",allTime:"Tangu mwanzo",thisYearS:"Mwaka huu",memberTrend:"Mwenendo wa michango kwa kila mwanachama",last12:"Miezi 12 iliyopita",total12:"Jumla, miezi 12",avgMonth:"Wastani kwa mwezi",monthsPaid:"Miezi aliyochangia",noMoney:"Chati zitaonekana hapa michango ikishaandikwa kwenye Fedha.",
+xmTitle:"Heri ya Krismasi na Mwaka Mpya 2027!",xmTap:"Gusa nyota upate zawadi yako",xmHi:"Heri ya Krismasi, {n}!",xmNY:"na Heri ya Mwaka Mpya 2027",xmMsg:"Asante kwa upendo, ushirikiano na michango yako mwaka 2026. Pamoja, tuwafanye watu wengi zaidi watabasamu mwaka 2027.",xmFrom:"— Viongozi wa Charity Group",xmClose:"Funga",xmSongOn:"🔊 Wimbo",xmSongOff:"🔇 Zima wimbo",xmShare:"🎄 Heri ya Krismasi na Mwaka Mpya 2027 kutoka Charity Group! Asante kwa upendo na ushirikiano wako mwaka 2026. Njoo tuwafanye watabasamu ✨",onlineNow:"Wako mtandaoni sasa",onlineNone:"Hakuna mwingine mtandaoni sasa",onlineL:"mtandaoni",seenAgo:"alionekana {t}",minsAgo:"dakika {n} zilizopita",hrsAgo:"saa {n} zilizopita",justNow:"sasa hivi",voiceL:"Salamu ya sauti",voiceOnL:"🔊 Imewashwa",voiceOffL:"🔇 Imezimwa",hearL:"Sikiliza salamu",sayHello:"Karibu tena, {n}! Njoo tuwafanye watabasamu.",helloL:"Karibu tena,",photosL:"Picha zetu",photosGroup:"Wanachama wa Charity Group",champNow:"Mchangiaji bora hadi sasa – {m}",champPrev:"🏆 Mchangiaji bora wa {m}",champCongrats:"🏆 Hongera {n}! Mchangiaji bora wa {m} kwa {a}. Asante kwa kuwafanya watabasamu!",champNotify:"🏆 Mchangiaji bora wa {m}: {n} ({a})",lrTitle:"Kumbusho la rejesho la mkopo",lrMine:"Tafadhali weka rejesho la mkopo wako kwa {m}. Mkopo {a} · Salio {b}.",lrAdmin:"Mikopo {n} bado haina rejesho mwezi huu.",lrMsg:"Habari {name}, kumbusho la kirafiki kutoka Charity Group: tafadhali weka rejesho la mkopo wako kwa {m}. Salio: {b}. Asante!",lrNotify:"Kumbusho: rejesho la mkopo kwa {m} (salio {b})",lrAdminNotify:"Mikopo {n} bado inahitaji rejesho mwezi huu",loans:"Mikopo",deps:"Tegemezi",depFather:"Baba",depMother:"Mama",depHusband:"Mume",depWife:"Mke",depGuardianFather:"Baba mlezi",depGuardianMother:"Mama mlezi",depChildren:"Watoto",depSiblings:"Kaka/dada wa kuzaliwa",depInLaws:"Wakwe",editDeps:"Jaza tegemezi",depsHint:"Andika majina. Kama ni wengi, andika jina moja kila mstari.",depsEmpty:"Bado hajajaza",depsFilled:"imejazwa",depsNudge:"Tafadhali jaza tegemezi wako (taarifa za familia).",shareWA:"Shiriki WhatsApp",sharePrompt:"Imehifadhiwa. Wajulishe kikundi kwenye WhatsApp?",shareHint:"WhatsApp itafunguka. Chagua kikundi cha Charity Group kisha bonyeza Tuma.",notNow:"Sio sasa",waReq:"Ombi la msaada",waFor:"Kwa",waAmount:"Kiasi kinachohitajika",waOpen:"Fungua programu kujibu",waMeeting:"Kikao",waPlace:"Mahali",waNews:"Tangazo",reports:"Ripoti",yearly:"Mwenendo wa kila mwaka tangu tuanze",collectedL:"Michango",givenL:"Msaada uliotolewa",yearEnd:"Salio mwisho wa mwaka",year:"Mwaka",topTitle:"Nani anachangia zaidi",allTime:"Tangu mwanzo",thisYearS:"Mwaka huu",memberTrend:"Mwenendo wa michango kwa kila mwanachama",last12:"Miezi 12 iliyopita",total12:"Jumla, miezi 12",avgMonth:"Wastani kwa mwezi",monthsPaid:"Miezi aliyochangia",noMoney:"Chati zitaonekana hapa michango ikishaandikwa kwenye Fedha.",
 monthStatus:"Michango ya {m}",paidL:"Amechangia",notYetL:"Bado",allPaid:"Kila mmoja amechangia kwa {m}. Asanteni!",
 remTitle:"Ukumbusho: michango ya {m}",remMine:"Bado hujaandikiwa mchango wa {m}. Tafadhali changia, na mweka hazina ataandika hapa.",remAdmin:"Wanachama {n} kati ya {t} hawajaandikiwa mchango wa {m}. Watumie ukumbusho:",
 remMsg:"Habari {name}, huu ni ukumbusho kutoka Charity Group kutoa mchango wako wa {m}. Asante! Njoo tuwafanye watabasamu.",whatsapp:"WhatsApp",sms:"SMS",noPhone:"Hakuna namba ya simu",
@@ -750,7 +758,7 @@ const avatarSrc=m=>m&&AVATARS[firstKey(m.name)]||"";
 const initials=n=>String(n||"?").trim().split(/\s+/).slice(0,2).map(w=>w[0]||"").join("").toUpperCase();
 function avatar(m,cls=""){const s=avatarSrc(m);return s?`<img class="av ${cls}" src="${s}" alt="" loading="lazy">`:`<span class="av ${cls}" aria-hidden="true">${esc(initials(m&&m.name))}</span>`}
 const meMember=()=>S.members.find(x=>x.id===myMemberId())||null;
-function helloCard(){const m=meMember();if(!m)return"";return `<div class="hello">${avatar(m,"lg")}<div><span class="meta">${esc(t().helloL)}</span><b>${esc(m.name)}</b></div></div>`}
+function helloCard(){const m=meMember();if(!m)return"";return `<div class="hello">${avatar(m,"lg")}<div><span class="meta">${esc(t().helloL)}</span><b>${esc(m.name)}</b></div>${"speechSynthesis" in window?`<button type="button" class="hear" data-speak="1" aria-label="${esc(t().hearL)}" title="${esc(t().hearL)}">🔊</button>`:""}</div>`}
 const ACC_ICON='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>';
 function updateAccountBtn(){const b=$("accountbtn");if(!b)return;const s=screen==="app"?avatarSrc(meMember()):"";
   if(s){if(!b.classList.contains("hasav")||!b.querySelector("img")||b.querySelector("img").getAttribute("src")!==s){b.innerHTML=`<img src="${s}" alt="">`;b.classList.add("hasav")}}
@@ -779,6 +787,30 @@ function openXmas(){const L=t();const m=meMember();const first=m?String(m.name||
   mb.addEventListener("click",()=>{if(ac){try{ac.close()}catch(_){}ac=null;mb.textContent=L.xmSongOn}else{ac=xmasSong();mb.textContent=L.xmSongOff}});
   const close=()=>{if(ac){try{ac.close()}catch(_){}}el.remove();document.removeEventListener("keydown",esc1)};const esc1=e=>{if(e.key==="Escape")close()};
   el.querySelector("#xclose").addEventListener("click",close);document.addEventListener("keydown",esc1);el.querySelector("#xclose").focus()}
+
+/* ---- Who's online: while the app is open, each member's phone says "I'm here" once a minute ---- */
+let presUnsub=null,presTimer=null;S.presence={};
+const presMs=p=>{const v=p&&p.lastSeen;return typeof v==="number"?v:v&&v.toMillis?v.toMillis():(p?Date.now():0)};
+const isOnline=id=>{const p=S.presence[id];return !!p&&!p.away&&Date.now()-presMs(p)<150000};
+function seenText(id){const L=t();const ms=presMs(S.presence[id]);if(!ms)return"";const m=Math.round((Date.now()-ms)/60000);
+  const when=m<2?L.justNow:m<60?L.minsAgo.replace("{n}",m):m<1440?L.hrsAgo.replace("{n}",Math.round(m/60)):fdate(new Date(ms).toISOString().slice(0,10));return L.seenAgo.replace("{t}",when)}
+function beat(away){const id=myMemberId();if(!id||!db||screen!=="app")return;setDoc(doc(db,"presence",id),{memberId:id,lastSeen:serverTimestamp(),away:!!away}).catch(()=>{})}
+function startPresence(){stopPresence();
+  presUnsub=onSnapshot(collection(db,"presence"),snap=>{const o={};snap.docs.forEach(d=>o[d.id]=d.data({serverTimestamps:"estimate"}));S.presence=o;if(screen==="app"&&(tab==="home"||tab==="members"))renderApp()},()=>{});
+  beat(false);presTimer=setInterval(()=>{if(!document.hidden)beat(false);if(screen==="app"&&(tab==="home"||tab==="members"))renderApp()},60000)}
+function stopPresence(){if(presUnsub){try{presUnsub()}catch(_){}}presUnsub=null;if(presTimer)clearInterval(presTimer);presTimer=null;S.presence={}}
+document.addEventListener("visibilitychange",()=>beat(document.hidden));
+addEventListener("pagehide",()=>beat(true));
+const avOn=(m,cls)=>`<span class="avwrap">${avatar(m,cls)}${isOnline(m.id)?'<i class="odot" aria-hidden="true"></i>':""}</span>`;
+function onlineCard(){const L=t();const others=S.members.filter(m=>m.id!==myMemberId()&&isOnline(m.id));
+  return `<div class="online"><div class="ohead"><span class="gdot" aria-hidden="true"></span>${esc(L.onlineNow)}${others.length?` (${others.length})`:""}</div>${others.length?`<div class="oppl">${others.map(m=>`<div class="op">${avOn(m,"")}<span>${esc(String(m.name||"").split(/\s+/)[0])}</span></div>`).join("")}</div>`:`<div class="meta">${esc(L.onlineNone)}</div>`}</div>`}
+/* ---- Spoken welcome after signing in (phones allow sound only after a tap) ---- */
+let voiceOn=true;try{voiceOn=localStorage.getItem("cg-voice")!=="off"}catch(_){}
+let greetPending=false;
+function speakHello(force){if(!force&&!voiceOn)return;try{const m=meMember();if(!m||!("speechSynthesis" in window))return;
+  const u=new SpeechSynthesisUtterance(t().sayHello.replace("{n}",String(m.name||"").split(/\s+/)[0]));
+  const want=lang==="sw"?"sw":"en";const v=speechSynthesis.getVoices().find(x=>(x.lang||"").toLowerCase().startsWith(want));
+  if(v){u.voice=v;u.lang=v.lang}else u.lang=lang==="sw"?"sw-KE":"en-GB";u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(_){}}
 /* ---- Photo slider on Home (members only, behind sign-in) ---- */
 const PHOTOS=[["photo-group.jpg",""],["photo-david.jpg","David Mathew"],["photo-doreen.jpg","Doreen Rutta"],["photo-geofrey.jpg","Geofrey Malegesi"],["photo-happy.jpg","Happy Frank"],["photo-happy2.jpg","Happy Frank"],["photo-hidaya.jpg","Hidaya Danda"],["photo-hidaya2.jpg","Hidaya Danda"],["photo-marry.jpg","Marry Stephen"],["photo-vaileth.jpg","Vaileth Mvungi"],["photo-ziada.jpg","Ziada Kahando"]];
 let photoIdx=0,photoTouch=0;
@@ -812,7 +844,7 @@ function renderReports(){const L=t();if(!dbReady)return `<div class="panel">${em
 
 function renderApp(){const v=$("view");const L=t();let h="";
   if(tab==="home"){const nm=upcomingMeetings()[0];const reqs=sortedReqs().filter(r=>(r.status||"open")==="open").slice(0,3);const nw=sortedNews().slice(0,3);
-    h=`${helloCard()}${xmasCard()}${reminderCard()}${loanRemindCard()}${champCard()}${loansNotice()}${depsNudge()}${photoSlider()}${fundCard(totals())}
+    h=`${helloCard()}${xmasCard()}${onlineCard()}${reminderCard()}${loanRemindCard()}${champCard()}${loansNotice()}${depsNudge()}${photoSlider()}${fundCard(totals())}
     <div class="btns">${isAdmin?addBtn("money-in",L.recordIn):""}${addBtn("req",L.newReq,isAdmin?"ghost":"")}</div>
     <div class="two"><div class="panel"><span class="label">${esc(L.nextMeeting)}</span>${nm?`<div class="list">${meetingItem(nm)}</div>`:empty(esc(L.noMeeting))}</div>
     <div class="panel"><span class="label">${esc(L.openReq)}</span>${reqs.length?`<div class="list">${reqs.map(r=>reqItem(r,false)).join("")}</div>`:empty(L.emptyReq)}</div></div>
@@ -836,7 +868,7 @@ function renderApp(){const v=$("view");const L=t();let h="";
   if(tab==="members"){const ms=sortedMembers();
     h=`<div class="sechead"><h2>${esc(L.members)} <span class="label num">${ms.length}</span></h2>${isAdmin?addBtn("member",L.addMember):""}</div>
     <div class="panel">${ms.length?`<div class="list">${ms.map(m=>{const mt=memberTotals(m.id);return `<div class="row mrow"><div class="main">
-      <div class="title ${isAdmin?"clickable":""}" ${editAttrs("members",m.id,isAdmin)}>${avatar(m,"sm")}${esc(m.name)} ${m.role&&m.role!=="member"?`<span class="chip">${esc(L.roles[m.role]||m.role)}</span>`:""}</div>
+      <div class="title ${isAdmin?"clickable":""}" ${editAttrs("members",m.id,isAdmin)}>${avOn(m,"sm")}${esc(m.name)} ${m.role&&m.role!=="member"?`<span class="chip">${esc(L.roles[m.role]||m.role)}</span>`:""}${isOnline(m.id)?`<span class="pres on">● ${esc(L.onlineL)}</span>`:S.presence[m.id]?`<span class="pres">${esc(seenText(m.id))}</span>`:""}</div>
       ${m.phone?`<div class="meta"><span class="sel num">${esc(m.phone)}</span> <button type="button" class="copy" data-copy="${esc(m.phone)}">${esc(L.copy)}</button></div>`:""}
       ${isAdmin&&m.email?`<div class="meta">${esc(m.email)}</div>`:""}
       ${m.joined?`<div class="meta">${esc(L.joined)} ${esc(fdate(m.joined))}</div>`:""}</div>
@@ -854,6 +886,7 @@ function renderApp(){const v=$("view");const L=t();let h="";
   v.innerHTML=h;
   const lt=document.querySelector('#tabs [data-tab="loans"]');if(lt)lt.classList.toggle("hasnew",unseenLoans().length>0);
   autoNotify();initSlider();updateAccountBtn();
+  if(greetPending&&meMember()){greetPending=false;setTimeout(()=>speakHello(),500)}
 }
 function render(){renderChrome();if(screen==="app")renderApp();else renderGate()}
 
@@ -944,11 +977,13 @@ function openAccount(){const L=t();
   form.innerHTML=`<h3>${esc(L.account)}</h3>
   ${screen==="app"&&meMember()?`<div style="text-align:center">${avatar(meMember(),"lg")}</div>`:""}<div><div class="label">${esc(L.signedInAs)}</div><div class="title">${esc(me?me.email:"")}</div></div>
   ${screen==="app"?`<div><div class="label">${esc(L.yourRole)}</div><div>${esc(isAdmin?L.adminRole:L.memberRole)}${myMemberId()?" · "+esc(memberName(myMemberId())):""}</div></div>`:""}
+  ${screen==="app"&&"speechSynthesis" in window?`<div><div class="label">${esc(L.voiceL)}</div><button type="button" class="btn ghost small" id="voicebtn">${esc(voiceOn?L.voiceOnL:L.voiceOffL)}</button></div>`:""}
   ${installEvt?`<button type="button" class="btn" id="installbtn">${esc(L.install)}</button>`:ios?`<p class="hint">${esc(L.installIos)}</p>`:""}
   <div class="formbtns"><button type="button" class="btn ghost" id="signoutbtn">${esc(L.signout)}</button><button type="button" class="btn" id="cancelbtn">OK</button></div>`;
   formCtx=null;sheet.showModal()}
 form.addEventListener("click",async ev=>{
-  if(ev.target.id==="signoutbtn"){sheet.close();await signOut(auth)}
+  if(ev.target.id==="signoutbtn"){sheet.close();beat(true);await signOut(auth)}
+  if(ev.target.id==="voicebtn"){voiceOn=!voiceOn;try{localStorage.setItem("cg-voice",voiceOn?"on":"off")}catch(_){}ev.target.textContent=voiceOn?t().voiceOnL:t().voiceOffL;if(voiceOn)speakHello(true);else try{speechSynthesis.cancel()}catch(_){}}
   if(ev.target.id==="installbtn"&&installEvt){sheet.close();installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null}});
 
 /* ---------------- events ---------------- */
@@ -971,6 +1006,7 @@ function activate(el){
   if(el.dataset.notif){enableNotif();return true}
   if(el.dataset.xl){downloadXL(el);return true}
   if(el.dataset.xmas){openXmas();return true}
+  if(el.dataset.speak){speakHello(true);return true}
   if(el.dataset.offer){openOffer(el.dataset.offer);return true}
   if(el.dataset.deps){openDepsForm(el.dataset.deps);return true}
   if(el.dataset.copy!==undefined){const txt=el.dataset.copy;try{navigator.clipboard.writeText(txt).then(()=>toast(t().copied),()=>{})}catch(_){}return true}
@@ -979,18 +1015,18 @@ function activate(el){
   return false}
 $("view").addEventListener("click",async e=>{
   if(e.target.closest("a.wa"))return;
-  const el=e.target.closest("[data-act],[data-offer],[data-deps],[data-copy],[data-edit],[data-pay],[data-loanedit],[data-loanact],[data-payok],[data-paydel],[data-gotab],[data-notif],[data-xl],[data-xmas]");if(el&&activate(el)){e.preventDefault();return}
+  const el=e.target.closest("[data-act],[data-offer],[data-deps],[data-copy],[data-edit],[data-pay],[data-loanedit],[data-loanact],[data-payok],[data-paydel],[data-gotab],[data-notif],[data-xl],[data-xmas],[data-speak]");if(el&&activate(el)){e.preventDefault();return}
   const id=e.target.id;const L=t();
   if(id==="a-switch"){gateMode=gateMode==="signin"?"signup":"signin";gateErr="";gateMsg="";render()}
   if(id==="a-forgot"){const em=lower($("a-email").value);if(!em){$("a-err").textContent=L.ae["auth/invalid-email"];return}
     try{await sendPasswordResetEmail(auth,em);gateErr="";gateMsg=L.resetSent}catch(err){gateErr=authError(err);gateMsg=""}render()}
-  if(id==="v-continue"){e.target.disabled=true;try{await me.reload();me=auth.currentUser;if(me.emailVerified){await me.getIdToken(true);gateErr="";gateMsg="";await enter()}else{gateErr=L.notVerified;render()}}catch(err){gateErr=authError(err);render()}}
+  if(id==="v-continue"){e.target.disabled=true;greetPending=true;try{await me.reload();me=auth.currentUser;if(me.emailVerified){await me.getIdToken(true);gateErr="";gateMsg="";await enter()}else{gateErr=L.notVerified;render()}}catch(err){gateErr=authError(err);render()}}
   if(id==="v-resend"){try{await sendEmailVerification(me);gateErr="";gateMsg=L.resent}catch(err){gateErr=authError(err)}render()}
   if(id==="n-check"){e.target.disabled=true;await enter()}
   if(id==="g-signout"){await signOut(auth)}
 });
 $("view").addEventListener("submit",async e=>{if(e.target.id!=="authform")return;e.preventDefault();
-  const em=lower($("a-email").value),pw=$("a-pw").value,btn=$("a-submit");btn.disabled=true;gateErr="";gateMsg="";
+  const em=lower($("a-email").value),pw=$("a-pw").value,btn=$("a-submit");btn.disabled=true;gateErr="";gateMsg="";greetPending=true;
   try{if(gateMode==="signup"){const c=await createUserWithEmailAndPassword(auth,em,pw);try{await sendEmailVerification(c.user)}catch(_){}}
     else await signInWithEmailAndPassword(auth,em,pw)}
   catch(err){gateErr=authError(err);render();const f=$("a-email");if(f)f.value=em}});
@@ -1009,7 +1045,7 @@ let rsT;addEventListener("resize",()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e});
 
 /* ---------------- data ---------------- */
-function stopData(){unsubs.forEach(u=>{try{u()}catch(_){}});unsubs=[];stopDeps();for(const c of COLS)S[c]=[];S.deps={};loanLoaded.clear();loanNotifAt=null;dbReady=false}
+function stopData(){unsubs.forEach(u=>{try{u()}catch(_){}});unsubs=[];stopDeps();stopPresence();for(const c of COLS)S[c]=[];S.deps={};loanLoaded.clear();loanNotifAt=null;dbReady=false}
 /* Dependants live in their own collection: leaders read all, a member reads only their own (enforced by the database rules) */
 let depsUnsub=null,depsLoaded=false;const migrated=new Set();
 function stopDeps(){if(depsUnsub){try{depsUnsub()}catch(_){}}depsUnsub=null}
@@ -1035,7 +1071,7 @@ async function enter(){
 function startData(){stopData();const loaded=new Set();
   for(const c of COLS){unsubs.push(onSnapshot(collection(db,c),snap=>{S[c]=snap.docs.map(d=>({id:d.id,...d.data()}));if(c==="members")migrateDeps();if(c==="loans"||c==="loanPayments")checkLoanNotify(c);loaded.add(c);if(loaded.size===COLS.length)dbReady=true;if(screen==="app")renderApp()},
     err=>{loaded.add(c);if(loaded.size===COLS.length)dbReady=true;if(err&&err.code==="permission-denied"&&c==="members"){stopData();screen="notmember";render()}}))}
-  subDeps();
+  subDeps();startPresence();
   // keep my own access (role) up to date
   unsubs.push(onSnapshot(doc(db,"access",lower(me.email)),s=>{myAccess=s.exists()?s.data():null;const was=isAdmin;isAdmin=isOwner||!!(myAccess&&myAccess.admin);
     if(!isOwner&&!myAccess){stopData();screen="notmember";render();return}if(was!==isAdmin){subDeps();if(screen==="app")render()}},()=>{}));
