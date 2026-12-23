@@ -66,6 +66,8 @@ nav.tabs button.hasnew::after{content:"";position:absolute;top:3px;left:calc(50%
 .hello{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
 .hello b{font-size:18px;display:block}
 #accountbtn.hasav{padding:0;overflow:hidden;border:2px solid var(--gold)}#accountbtn.hasav img{width:100%;height:100%;object-fit:cover;display:block}
+.appr{margin:8px 0 4px;padding:10px 12px;border-radius:12px;background:var(--bg)}.apprl{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:6px}
+.apx{display:inline-flex;align-items:center;font-size:13px;font-weight:600;color:var(--muted)}.apx.ok{color:#1d9a50}
 .online{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
 .online .ohead{font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .online .oppl{display:flex;flex-wrap:wrap;gap:12px}.online .op{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:600;width:58px;text-align:center}
@@ -295,7 +297,7 @@ import { initializeFirestore, getFirestore, persistentLocalCache, persistentMult
 /* ---------------- text ---------------- */
 const T={
 en:{ln:{title:"Loans",newLoan:"Request a loan",forQ:"I'm requesting a loan for",self:"1. Myself (my own loan)",other:"2. Another person",otherName:"Name of the other person",who:"Member requesting",amount:"Loan amount (TSh)",purpose:"Reason",mine:"Own loan",forOther:"For",statusL:"Status",
-st:{pending:"Waiting",approved:"Approved",declined:"Declined",paid:"Paid off"},approve:"Approve",decline:"Decline",editLoan:"Edit loan",
+st:{pending:"Waiting",approved:"Approved",declined:"Declined",paid:"Paid off"},approve:"Approve",decline:"Decline",apprTitle:"Leaders' approval",youApproved:"You approved ✓",allApproved:"All leaders approved, the loan is approved",evVote:"{l} approved {n}'s loan of {a} ({k}/{t})",editLoan:"Edit loan",
 payLoan:"Record a repayment",payFor:"For the loan of",contributed:"Amount I contributed (TSh)",distribution:"Distribution",ret:"Return",int:"Interest",payHint:"Type the amount and the Return; Interest fills itself (you can change it). Return + Interest = amount contributed.",sumErr:"Return + Interest must equal the amount contributed.",
 iContrib:"I contributed {a} for my loan of {l}",confirmed:"Confirmed",unconfirmed:"Not yet confirmed",confirmPay:"Confirm received",returned:"Returned",balance:"Balance",lent:"Lent out",outstanding:"Still owed",
 empty:"No loans yet. Tap “Request a loan” to ask for one.",noActive:"There is no approved loan to repay yet.",newIn:"New in Loans",see:"Open",
@@ -346,7 +348,7 @@ install:"Install app",installIos:"To install: tap the Share button in Safari, th
 ae:{"auth/invalid-credential":"Wrong email or password.","auth/wrong-password":"Wrong email or password.","auth/user-not-found":"No account with this email. Create an account first.","auth/email-already-in-use":"This email already has an account. Sign in instead.","auth/weak-password":"The password must have at least 6 characters.","auth/invalid-email":"That email address doesn't look right.","auth/too-many-requests":"Too many tries. Wait a few minutes and try again.","auth/network-request-failed":"No internet connection. Try again when you're online.","auth/missing-password":"Enter your password."}
 },
 sw:{ln:{title:"Mikopo",newLoan:"Omba mkopo",forQ:"Naomba mkopo kwa ajili ya",self:"1. Wangu (mkopo wangu)",other:"2. Wa mtu mwingine",otherName:"Jina la mtu huyo",who:"Mwanachama anayeomba",amount:"Kiasi cha mkopo (TSh)",purpose:"Sababu",mine:"Mkopo wake",forOther:"Kwa ajili ya",statusL:"Hali",
-st:{pending:"Inasubiri",approved:"Umekubaliwa",declined:"Umekataliwa",paid:"Umelipwa wote"},approve:"Kubali",decline:"Kataa",editLoan:"Hariri mkopo",
+st:{pending:"Inasubiri",approved:"Umekubaliwa",declined:"Umekataliwa",paid:"Umelipwa wote"},approve:"Kubali",decline:"Kataa",apprTitle:"Idhini ya viongozi",youApproved:"Umeshakubali ✓",allApproved:"Viongozi wote wamekubali, mkopo umekubaliwa",evVote:"{l} amekubali mkopo wa {n} wa {a} ({k}/{t})",editLoan:"Hariri mkopo",
 payLoan:"Weka rejesho",payFor:"Kwa mkopo wa",contributed:"Kiasi nilichochangia (TSh)",distribution:"Mgawanyo",ret:"Rejesho",int:"Riba",payHint:"Andika kiasi na Rejesho; Riba inajijaza (unaweza kuibadilisha). Rejesho + Riba = kiasi ulichochangia.",sumErr:"Rejesho + Riba lazima vilingane na kiasi kilichochangiwa.",
 iContrib:"Nimechangia {a} kwa mkopo wangu wa {l}",confirmed:"Imethibitishwa",unconfirmed:"Bado haijathibitishwa",confirmPay:"Thibitisha kupokea",returned:"Imerudishwa",balance:"Salio",lent:"Mikopo iliyotolewa",outstanding:"Bado inadaiwa",
 empty:"Hakuna mkopo bado. Gusa “Omba mkopo” kuomba.",noActive:"Hakuna mkopo uliokubaliwa wa kulipa bado.",newIn:"Mapya kwenye Mikopo",see:"Fungua",
@@ -549,6 +551,21 @@ function reqItem(r,open){const L=t();const resp=Array.isArray(r.responses)?r.res
   </div></details>`}
 
 
+
+/* ---- Loan approval: every leader must approve (a leader who is the borrower does not approve their own loan) ---- */
+const LEADER_ROLES=["chair","secretary","treasurer"];
+const leaders=()=>{const own=(window.CHARITY_CONFIG.ownerEmails||[]).map(lower);return S.members.filter(m=>LEADER_ROLES.includes(m.role)||own.includes(lower(m.email||"")))};
+const neededFor=l=>leaders().filter(m=>m.id!==l.memberId);
+const apprOf=l=>l.approvals||{};
+const allApproved=l=>{const n=neededFor(l),a=apprOf(l);return n.length>0&&n.every(m=>a[m.id])};
+function approveLoan(id){const l=S.loans.find(x=>x.id===id);const mid=myMemberId();if(!l||!mid)return;const now=new Date().toISOString();
+  const a={...apprOf(l),[mid]:now};const done=neededFor(l).every(m=>a[m.id]);const upd={["approvals."+mid]:now,updatedAt:now};
+  if(done){upd.status="approved";upd.decidedAt=now;upd.decidedBy=me.uid}
+  toast(done?t().ln.allApproved:t().saved);run(updateDoc(doc(db,"loans",id),upd))}
+function approvalBlock(l){const L=t().ln;const need=neededFor(l);if(!need.length)return"";const a=apprOf(l);const k=need.filter(m=>a[m.id]).length;
+  return `<div class="appr"><div class="meta"><b>${esc(L.apprTitle)}: ${k}/${need.length}</b></div><div class="apprl">${need.map(m=>`<span class="apx ${a[m.id]?"ok":""}">${avatar(m,"sm")}${esc(String(m.name||"").split(/\s+/)[0])} ${a[m.id]?"✓":"⏳"}</span>`).join("")}</div></div>`}
+function approveBtns(l){const L=t().ln;if(!isAdmin)return"";const mid=myMemberId();const need=neededFor(l);const mine=need.some(m=>m.id===mid);const a=apprOf(l);
+  return `${mine&&!a[mid]?`<button type="button" class="btn small" data-approve="${esc(l.id)}">${esc(L.approve)}</button>`:""}${mine&&a[mid]?`<span class="chip">${esc(L.youApproved)}</span>`:""}<button type="button" class="btn small ghost" data-loanact="declined:${esc(l.id)}">${esc(L.decline)}</button>`}
 /* ---- Loans (Mikopo): everyone sees; members request and record repayments; leaders approve and confirm ---- */
 const loanPays=id=>S.loanPayments.filter(p=>p.loanId===id).sort((a,b)=>((a.date||"")+(a.at||"")).localeCompare((b.date||"")+(b.at||"")));
 function loanSums(l){let ret=0,int=0;for(const p of loanPays(l.id)){ret+=Number(p.ret)||0;int+=Number(p.interest)||0}const amt=Number(l.amount)||0;return{ret,int,amt,bal:Math.max(0,amt-ret)}}
@@ -571,7 +588,8 @@ function loanItem(l,open){const L=t().ln;const s=loanStatus(l);const sm=loanSums
   <div class="reqbody">${l.purpose?`<div class="notes">${esc(l.purpose)}</div>`:""}
   ${live?`<div class="statline" style="margin-top:0"><span><b>${esc(tsh(sm.ret))}</b>${esc(L.returned)}</span><span><b>${esc(tsh(sm.int))}</b>${esc(L.int)}</span><span><b>${esc(tsh(sm.bal))}</b>${esc(L.balance)}</span></div><span class="loanbar" aria-hidden="true"><span style="width:${pct.toFixed(1)}%"></span></span>`:""}
   ${ps.map((p,i)=>payLine(l,p,i)).join("")}
-  <div class="btns">${isAdmin&&s==="pending"?`<button type="button" class="btn small" data-loanact="approved:${esc(l.id)}">${esc(L.approve)}</button><button type="button" class="btn small ghost" data-loanact="declined:${esc(l.id)}">${esc(L.decline)}</button>`:""}${canPayLoan(l)&&s!=="paid"?`<button type="button" class="btn small" data-pay="${esc(l.id)}">${esc(L.payLoan)}</button>`:""}${waBtn(loanText(l))}${canEditLoan(l)?`<button type="button" class="btn small ghost" data-loanedit="${esc(l.id)}">${esc(L.editLoan)}</button>`:""}</div></div></details>`}
+  ${s==="pending"?approvalBlock(l):""}
+  <div class="btns">${s==="pending"?approveBtns(l):""}${canPayLoan(l)&&s!=="paid"?`<button type="button" class="btn small" data-pay="${esc(l.id)}">${esc(L.payLoan)}</button>`:""}${waBtn(loanText(l))}${canEditLoan(l)?`<button type="button" class="btn small ghost" data-loanedit="${esc(l.id)}">${esc(L.editLoan)}</button>`:""}</div></div></details>`}
 function loanText(l){const L=t().ln;const sm=loanSums(l);const s=loanStatus(l);
   return `💰 *${L.waReq} – Charity Group*\n${(l.forWhom==="other"?L.evReqOther:L.evReq).replace("{n}",memberName(l.memberId)).replace("{a}",tsh(l.amount)).replace("{o}",l.otherName||"")}${l.purpose?`\n${L.purpose}: ${l.purpose}`:""}\n${L.statusL}: ${L.st[s]||s}${s==="approved"||s==="paid"?`\n${L.returned}: ${tsh(sm.ret)} · ${L.balance}: ${tsh(sm.bal)}`:""}\n\n${t().waOpen}: ${APP_URL}`}
 function payText(l,p){const L=t().ln;const bal=Math.max(0,loanSums(l).bal-(Number(p.ret)||0));
@@ -588,7 +606,7 @@ function openLoanForm(id){const L=t().ln,T0=t();const l=id?S.loans.find(x=>x.id=
   ${field({k:"amount",type:"number",label:L.amount,req:true},l?l.amount:"")}
   ${field({k:"purpose",type:"textarea",label:L.purpose},l?l.purpose||"":"")}
   ${field({k:"date",type:"date",label:T0.date,req:true},l?l.date:today())}
-  ${isAdmin&&l?field({k:"status",type:"select",label:L.statusL,opts:Object.entries(L.st).filter(([k])=>k!=="paid")},l.status||"pending"):""}
+  ${isAdmin&&l?field({k:"status",type:"select",label:L.statusL,opts:Object.entries(L.st).filter(([k])=>k!=="paid"&&(k!=="approved"||l.status==="approved"||allApproved(l)))},l.status||"pending"):""}
   <div class="err" id="f-err"></div>
   <div class="formbtns"><div>${l?`<button type="button" class="btn ghost" id="loandel">${esc(T0.del)}</button>`:""}</div><div class="btns"><button type="button" class="btn ghost" id="cancelbtn">${esc(T0.cancel)}</button><button type="submit" class="btn">${esc(T0.save)}</button></div></div>`;
   sheet.showModal()}
@@ -622,21 +640,23 @@ function savePay(fd){const L=t().ln;const l=S.loans.find(x=>x.id===fd.get("loanI
 /* new-activity alerts: red dot on the Loans tab, a card on Home, a pop-up while the app is open, and a phone notification if allowed */
 function loanEvents(){const ev=[],byId={};
   for(const l of S.loans){byId[l.id]=l;if(l.createdAt)ev.push({at:l.createdAt,by:l.createdBy,type:"req",l});if(l.decidedAt&&(l.status==="approved"||l.status==="declined"))ev.push({at:l.decidedAt,by:l.decidedBy,type:l.status,l})}
+  for(const l of S.loans){const a=apprOf(l);const need=neededFor(l);Object.entries(a).sort((x,y)=>x[1].localeCompare(y[1])).forEach(([mid,at],i)=>ev.push({at,byMid:mid,type:"vote",l,k:i+1,tot:need.length}))}
   for(const p of S.loanPayments){const l=byId[p.loanId];if(l&&p.at)ev.push({at:p.at,by:p.by,type:"pay",l,p})}
   return ev.sort((a,b)=>b.at.localeCompare(a.at))}
 function evText(e){const L=t().ln;const n=memberName(e.l.memberId),a=tsh(e.l.amount);
   if(e.type==="req")return (e.l.forWhom==="other"?L.evReqOther:L.evReq).replace("{n}",n).replace("{a}",a).replace("{o}",e.l.otherName||"");
+  if(e.type==="vote")return L.evVote.replace("{l}",memberName(e.byMid)).replace("{n}",n).replace("{a}",a).replace("{k}",e.k).replace("{t}",e.tot);
   if(e.type==="pay")return L.evPay.replace("{n}",n).replace("{a}",tsh(e.p.amount)).replace("{l}",a).replace("{r}",tsh(e.p.ret)).replace("{i}",tsh(e.p.interest));
   return (e.type==="approved"?L.evApproved:L.evDeclined).replace("{n}",n).replace("{a}",a)}
 let loansSeen="";try{loansSeen=localStorage.getItem("cg-loans-seen")||""}catch(_){}
-const unseenLoans=()=>screen==="app"?loanEvents().filter(e=>e.at>loansSeen&&(!me||e.by!==me.uid)):[];
+const unseenLoans=()=>screen==="app"?loanEvents().filter(e=>e.at>loansSeen&&(!me||e.by!==me.uid)&&e.byMid!==myMemberId()):[];
 function markLoansSeen(){const ev=loanEvents();if(ev.length&&ev[0].at>loansSeen){loansSeen=ev[0].at;try{localStorage.setItem("cg-loans-seen",loansSeen)}catch(_){}}}
 function loansNotice(){const L=t().ln;const u=unseenLoans();if(!u.length)return"";
   return `<div class="nudge"><div><b>🔔 ${esc(L.newIn)} (${u.length})</b>${u.slice(0,3).map(e=>`<div class="meta">${esc(evText(e))}</div>`).join("")}</div><button type="button" class="btn small" data-gotab="loans">${esc(L.see)}</button></div>`}
 let loanNotifAt=null;const loanLoaded=new Set();
 function checkLoanNotify(c){loanLoaded.add(c);if(loanLoaded.size<2)return;const ev=loanEvents();const top=ev.length?ev[0].at:"";
   if(loanNotifAt===null){loanNotifAt=top;return}
-  const fresh=ev.filter(e=>e.at>loanNotifAt&&me&&e.by!==me.uid);if(top>loanNotifAt)loanNotifAt=top;
+  const fresh=ev.filter(e=>e.at>loanNotifAt&&me&&e.by!==me.uid&&e.byMid!==myMemberId());if(top>loanNotifAt)loanNotifAt=top;
   if(fresh.length){const msg=evText(fresh[0]);toast("🔔 "+msg);sysNotify(msg)}}
 function sysNotify(body){try{if(!("Notification" in window)||Notification.permission!=="granted")return;
   const o={body,icon:"icon-192.png",badge:"icon-192.png",tag:"cg-loans"},ttl="Charity Group – "+t().ln.title;
@@ -1007,6 +1027,7 @@ function activate(el){
   if(el.dataset.xl){downloadXL(el);return true}
   if(el.dataset.xmas){openXmas();return true}
   if(el.dataset.speak){speakHello(true);return true}
+  if(el.dataset.approve){approveLoan(el.dataset.approve);return true}
   if(el.dataset.offer){openOffer(el.dataset.offer);return true}
   if(el.dataset.deps){openDepsForm(el.dataset.deps);return true}
   if(el.dataset.copy!==undefined){const txt=el.dataset.copy;try{navigator.clipboard.writeText(txt).then(()=>toast(t().copied),()=>{})}catch(_){}return true}
@@ -1015,7 +1036,7 @@ function activate(el){
   return false}
 $("view").addEventListener("click",async e=>{
   if(e.target.closest("a.wa"))return;
-  const el=e.target.closest("[data-act],[data-offer],[data-deps],[data-copy],[data-edit],[data-pay],[data-loanedit],[data-loanact],[data-payok],[data-paydel],[data-gotab],[data-notif],[data-xl],[data-xmas],[data-speak]");if(el&&activate(el)){e.preventDefault();return}
+  const el=e.target.closest("[data-act],[data-offer],[data-deps],[data-copy],[data-edit],[data-pay],[data-loanedit],[data-loanact],[data-payok],[data-paydel],[data-gotab],[data-notif],[data-xl],[data-xmas],[data-speak],[data-approve]");if(el&&activate(el)){e.preventDefault();return}
   const id=e.target.id;const L=t();
   if(id==="a-switch"){gateMode=gateMode==="signin"?"signup":"signin";gateErr="";gateMsg="";render()}
   if(id==="a-forgot"){const em=lower($("a-email").value);if(!em){$("a-err").textContent=L.ae["auth/invalid-email"];return}
