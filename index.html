@@ -971,7 +971,9 @@ function renderReports(){const L=t();if(!dbReady)return `<div class="panel">${em
   <div class="meta" style="margin-top:8px">${esc(L.last12)}</div>${monthBars(mm)}`:empty(L.emptyMembers)}</div>
   ${xlPanel()}`}
 
-function renderApp(){const v=$("view");const L=t();let h="";
+function renderApp(){const fa=document.activeElement,fid=fa&&fa.id&&/^(INPUT|TEXTAREA)$/.test(fa.tagName)&&$("view").contains(fa)?fa.id:null;let fs=null;try{fs=fid&&fa.type!=="number"?fa.selectionStart:null}catch(_){}
+  renderApp0();if(fid){const n=$(fid);if(n){n.focus({preventScroll:true});try{if(fs!=null)n.setSelectionRange(fs,fs)}catch(_){}}}}
+function renderApp0(){const v=$("view");const L=t();let h="";
   if(tab==="home"){const nm=upcomingMeetings()[0];const reqs=sortedReqs().filter(r=>(r.status||"open")==="open").slice(0,3);const nw=sortedNews().slice(0,3);
     h=`${helloCard()}${xmasCard()}${claimsToCheck()}${onlineCard()}${groupCallCard()}${reminderCard()}${mkobaCard()}${loanRemindCard()}${champCard()}${loansNotice()}${depsNudge()}${photoSlider()}${fundCard(totals())}
     <div class="btns">${isAdmin?addBtn("money-in",L.recordIn):""}${addBtn("req",L.newReq,isAdmin?"ghost":"")}</div>
@@ -1176,7 +1178,7 @@ $("view").addEventListener("click",e=>{if(e.target.closest("[data-soreset]")){so
 addEventListener("online",render);addEventListener("offline",render);
 $("view").addEventListener("click",e=>{const b=e.target.closest("[data-rank]");if(b){rankMode=b.dataset.rank;renderApp()}});
 $("view").addEventListener("change",e=>{if(e.target.id==="trendsel"){trendMember=e.target.value;renderApp()}});
-let rsT;addEventListener("resize",()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(screen==="app"&&tab==="reports")renderApp()},200)});
+let rsT,rsW=innerWidth;addEventListener("resize",()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(innerWidth===rsW)return;rsW=innerWidth;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;if(screen==="app"&&tab==="reports")renderApp()},200)});
 (function(){const tip=$("tip");function show(el,x,y){tip.innerHTML=el.getAttribute("data-tip");tip.hidden=false;const r=tip.getBoundingClientRect();
   let left=Math.min(window.innerWidth-r.width-8,Math.max(8,x-r.width/2)),top=y-r.height-12;if(top<8)top=y+16;tip.style.left=left+"px";tip.style.top=top+"px"}
   document.addEventListener("pointermove",e=>{const el=e.target.closest&&e.target.closest("[data-tip]");if(el)show(el,e.clientX,e.clientY);else tip.hidden=true});
