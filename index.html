@@ -234,6 +234,7 @@ dialog h3{font-size:19px}
 .chatbar .btn{border-radius:50%;width:48px;height:48px;padding:0;font-size:20px;flex:none}
 .cpins{border-left:4px solid #f2b705}.cpinrow{padding:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}.cpinrow+.cpinrow{border-top:1px solid var(--line)}
 .pagetitle{margin:4px 0 12px}
+.pwwrap{position:relative}.pwwrap input{width:100%;padding-right:52px}.pweye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:20px;padding:8px;cursor:pointer;opacity:.55}.pweye.on{opacity:1}
 .so-calc{margin:10px 0;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px}
 .so-calc>div{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-variant-numeric:tabular-nums}
 .so-calc .so-sum{border-top:1px solid var(--line);margin-top:4px;padding-top:6px;font-weight:700}
@@ -350,7 +351,7 @@ ch:{title:"Group chat",ph:"Write a message…",send:"Send",pinned:"📌 Importan
 monthStatus:"Contributions for {m}",paidL:"Contributed",notYetL:"Not yet",allPaid:"Everyone has contributed for {m}. Thank you!",
 remTitle:"Reminder: contributions for {m}",remMine:"You have no contribution recorded for {m} yet. Please contribute, and the treasurer will record it here.",remAdmin:"{n} of {t} members have no contribution recorded for {m}. Send them a reminder:",
 remMsg:"Hello {name}, this is a friendly reminder from Charity Group to make your contribution for {m}. Thank you! Come make them smile.",whatsapp:"WhatsApp",sms:"SMS",noPhone:"No phone number",
-tagline:"Come make them smile",noClear:"You cannot delete details that were already saved ({f}). You can add or correct them. Only a leader can delete.",home:"Home",money:"Money",help:"Help",members:"Members",meetings:"Meetings",news:"News",
+tagline:"Come make them smile",showPw:"Show password",noClear:"You cannot delete details that were already saved ({f}). You can add or correct them. Only a leader can delete.",home:"Home",money:"Money",help:"Help",members:"Members",meetings:"Meetings",news:"News",
 fund:"Group fund balance",collected:"Collected",given:"Support given",thisMonth:"This month",lentL:"Loans given out",backL:"Repayments + interest",outLoansL:"Loans still out",nextMeeting:"Next meeting",noMeeting:"No meeting scheduled yet.",
 openReq:"Open help requests",latestNews:"Latest news",
 recordIn:"Record contribution",recordOut:"Record support given",contribution:"Contribution",support:"Support given",
@@ -401,7 +402,7 @@ ch:{title:"Gumzo la kikundi",ph:"Andika ujumbe…",send:"Tuma",pinned:"📌 Muhi
 monthStatus:"Michango ya {m}",paidL:"Amechangia",notYetL:"Bado",allPaid:"Kila mmoja amechangia kwa {m}. Asanteni!",
 remTitle:"Ukumbusho: michango ya {m}",remMine:"Bado hujaandikiwa mchango wa {m}. Tafadhali changia, na mweka hazina ataandika hapa.",remAdmin:"Wanachama {n} kati ya {t} hawajaandikiwa mchango wa {m}. Watumie ukumbusho:",
 remMsg:"Habari {name}, huu ni ukumbusho kutoka Charity Group kutoa mchango wako wa {m}. Asante! Njoo tuwafanye watabasamu.",whatsapp:"WhatsApp",sms:"SMS",noPhone:"Hakuna namba ya simu",
-tagline:"Njoo tuwafanye watabasamu",noClear:"Huwezi kufuta taarifa zilizokwisha hifadhiwa ({f}). Unaweza kuongeza au kurekebisha. Kufuta ni kwa kiongozi tu.",home:"Mwanzo",money:"Fedha",help:"Msaada",members:"Wanachama",meetings:"Vikao",news:"Habari",
+tagline:"Njoo tuwafanye watabasamu",showPw:"Onyesha nenosiri",noClear:"Huwezi kufuta taarifa zilizokwisha hifadhiwa ({f}). Unaweza kuongeza au kurekebisha. Kufuta ni kwa kiongozi tu.",home:"Mwanzo",money:"Fedha",help:"Msaada",members:"Wanachama",meetings:"Vikao",news:"Habari",
 fund:"Salio la mfuko wa kikundi",collected:"Michango",given:"Msaada uliotolewa",thisMonth:"Mwezi huu",lentL:"Mikopo iliyotolewa",backL:"Marejesho + riba",outLoansL:"Mikopo iliyo nje bado",nextMeeting:"Kikao kijacho",noMeeting:"Hakuna kikao kilichopangwa bado.",
 openReq:"Maombi ya msaada yaliyo wazi",latestNews:"Habari mpya",
 recordIn:"Andika mchango",recordOut:"Andika msaada uliotolewa",contribution:"Mchango",support:"Msaada uliotolewa",
@@ -507,8 +508,8 @@ function renderGate(){const L=t();const v=$("view");
   if(screen==="setup"){v.innerHTML=gateShell(`<div class="panel"><h3>${esc(L.setupTitle)}</h3><p>${esc(L.setupBody)}</p></div>`);return}
   if(screen==="signin"){const up=gateMode==="signup";
     v.innerHTML=gateShell(`<form id="authform" novalidate>
-      <div class="field"><label for="a-email">${esc(L.email)}</label><input id="a-email" type="email" autocomplete="email" inputmode="email" required></div>
-      <div class="field"><label for="a-pw">${esc(L.password)}</label><input id="a-pw" type="password" autocomplete="${up?"new-password":"current-password"}" required minlength="6">${up?`<span class="hint">${esc(L.pwHint)}</span>`:""}</div>
+      <div class="field"><label for="a-email">${esc(L.email)}</label><input id="a-email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" required></div>
+      <div class="field"><label for="a-pw">${esc(L.password)}</label><div class="pwwrap"><input id="a-pw" type="password" autocomplete="${up?"new-password":"current-password"}" autocapitalize="none" autocorrect="off" spellcheck="false" required minlength="6"><button type="button" class="pweye" id="a-eye" aria-label="${esc(L.showPw)}">👁</button></div>${up?`<span class="hint">${esc(L.pwHint)}</span>`:""}</div>
       <div class="err" id="a-err">${esc(gateErr)}</div>${gateMsg?`<div class="meta">${esc(gateMsg)}</div>`:""}
       <button type="submit" class="btn block" id="a-submit">${esc(up?L.signup:L.signin)}</button>
       <div class="center"><button type="button" class="link" id="a-switch">${esc(up?L.haveAcc:L.noAcc)}</button></div>
@@ -1286,10 +1287,11 @@ $("view").addEventListener("click",async e=>{const p=e.target.closest("[data-chp
   if(d&&confirm(t().ch.delQ))await deleteDoc(doc(db,"chat",d.dataset.chdel))}catch(err){toast(String(err&&err.code||err))}},true);
 $("chatfab").addEventListener("click",()=>{tab="chat";try{localStorage.setItem("cg-tab",tab)}catch(_){}chatStick=true;render()});
 addEventListener("scroll",()=>{if(tab==="chat")chatStick=window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-80},{passive:true});
+$("view").addEventListener("click",e=>{const b=e.target.closest("#a-eye");if(!b)return;e.preventDefault();const i=$("a-pw");if(!i)return;const show=i.type==="password";i.type=show?"text":"password";b.classList.toggle("on",show);i.focus()});
 $("view").addEventListener("submit",async e=>{if(e.target.id!=="authform")return;e.preventDefault();
   const em=lower($("a-email").value),pw=$("a-pw").value,btn=$("a-submit");btn.disabled=true;gateErr="";gateMsg="";greetPending=true;
   try{if(gateMode==="signup"){const c=await createUserWithEmailAndPassword(auth,em,pw);try{await sendEmailVerification(c.user)}catch(_){}}
-    else await signInWithEmailAndPassword(auth,em,pw)}
+    else{try{await signInWithEmailAndPassword(auth,em,pw)}catch(e1){const tp=pw.trim();if(tp!==pw&&tp.length>=6)await signInWithEmailAndPassword(auth,em,tp);else throw e1}}}
   catch(err){gateErr=authError(err);render();const f=$("a-email");if(f)f.value=em}});
 $("view").addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;if(e.target.closest("a.wa,a.join,a[href^='tel:']"))return;const el=e.target.closest("[data-edit][tabindex]");if(el&&activate(el))e.preventDefault()});
 $("view").addEventListener("change",e=>{if(e.target.id==="mfilter"){moneyFilter=e.target.value;render()}});
